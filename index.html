@@ -570,6 +570,22 @@ html[dir="rtl"] .booking-slots .slot-choice{direction:rtl;}
 .booking-success-card .success-whatsapp{background:#168b61;color:#fff;border:1px solid #168b61}
 .booking-success-card .success-new-booking{background:#fff;color:#245b78;border:1px solid #cfe0ea}
 @media(max-width:480px){.booking-success-card{padding:16px}.booking-success-card .success-details{grid-template-columns:1fr 1fr;gap:7px}.booking-success-card .success-detail{padding:9px}.booking-success-card h3{font-size:18px}}
+
+/* My bookings: additive styles only; existing booking and Supabase styles remain untouched. */
+#myBookings[hidden]{display:none!important}
+.booking-success-card .success-manage-bookings{background:#eaf5fb;color:#174f70;border:1px solid #c8e0ed}
+.my-bookings-shell{margin-top:18px}
+.my-booking-list{display:grid;gap:12px;margin-top:18px}
+.my-booking-item{border:1px solid #dcecf7;border-radius:16px;background:#fff;padding:16px;display:grid;gap:10px}
+.my-booking-item h3{margin:0;color:var(--blue-deep);font-size:17px}
+.my-booking-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;color:var(--muted);font-size:13px}
+.my-booking-actions{display:flex;gap:9px;flex-wrap:wrap}
+.my-booking-actions button{min-height:40px;padding:8px 14px}
+.my-booking-edit{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.my-booking-edit .booking-field{min-width:0}
+.my-booking-warning{font-size:12px;color:#8a5a18;background:#fff8e9;border:1px solid #f1dfb8;border-radius:12px;padding:10px 12px;margin:0}
+.my-booking-empty{padding:16px;border-radius:14px;background:#f5f9fc;color:var(--muted);text-align:center}
+@media(max-width:560px){.my-booking-edit{grid-template-columns:1fr}}
 </style>
   <!-- Supabase is accessed through its REST endpoints below; no third-party JS CDN is required. -->
 </head>
@@ -945,6 +961,27 @@ html[dir="rtl"] .booking-slots .slot-choice{direction:rtl;}
         <p id="bookingMsg" class="booking-message" role="status" aria-live="polite" hidden></p>
         <div id="bookingSuccessCard" class="booking-success-card" hidden aria-live="polite"></div>
       </form>
+    </div>
+  </div>
+</section>
+
+<section class="booking-section" id="myBookings" hidden>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-kicker" data-mybook-i18n="kicker">My bookings</div>
+      <h2 data-mybook-i18n="title">Manage your bookings</h2>
+      <p data-mybook-i18n="intro">Enter the phone number used when booking to view your sessions.</p>
+    </div>
+    <div class="booking-shell my-bookings-shell">
+      <form id="myBookingsLookup" class="booking-form">
+        <div class="booking-field">
+          <label for="myBookingsPhone" data-mybook-i18n="phoneLabel">Phone / WhatsApp</label>
+          <input id="myBookingsPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required>
+        </div>
+        <button class="btn btn-primary booking-submit" id="myBookingsLoad" type="submit" data-mybook-i18n="load">Show my bookings</button>
+      </form>
+      <p id="myBookingsMessage" class="booking-message" role="status" aria-live="polite" hidden></p>
+      <div id="myBookingsResults" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -1392,9 +1429,9 @@ document.querySelectorAll(".langs button").forEach(btn=>{
 const bookingSuccessCard = document.getElementById("bookingSuccessCard");
 let lastSuccessfulBookingDetails = null;
 const bookingSuccessI18n = {
-  fr:{title:"Demande de réservation envoyée",intro:"Votre demande a bien été enregistrée. Voici le récapitulatif :",status:"En attente de confirmation de Khadija",name:"Nom",phone:"Téléphone / WhatsApp",pack:"Formule",type:"Type de séance",date:"Date",time:"Horaire",price:"Tarif",whatsapp:"Envoyer les détails à Khadija sur WhatsApp",newBooking:"Faire une autre demande",waIntro:"Bonjour Khadija, je viens d’envoyer une demande de réservation sur YourSwimLab. Voici mes informations :",waStatus:"Statut : en attente de votre confirmation."},
-  en:{title:"Booking request submitted",intro:"Your request has been successfully recorded. Here is your summary:",status:"Awaiting confirmation from Khadija",name:"Name",phone:"Phone / WhatsApp",pack:"Package",type:"Session type",date:"Date",time:"Time",price:"Price",whatsapp:"Send booking details to Khadija on WhatsApp",newBooking:"Make another request",waIntro:"Hello Khadija, I have just submitted a booking request on YourSwimLab. Here are my details:",waStatus:"Status: awaiting your confirmation."},
-  ar:{title:"تم إرسال طلب الحجز بنجاح",intro:"تم تسجيل طلبك بنجاح. إليك ملخص الحجز:",status:"بانتظار تأكيد المدربة خديجة",name:"الاسم",phone:"رقم الهاتف / واتساب",pack:"الباقة",type:"نوع الحصة",date:"التاريخ",time:"الوقت",price:"السعر",whatsapp:"إرسال تفاصيل الحجز إلى خديجة عبر واتساب",newBooking:"إرسال طلب حجز آخر",waIntro:"مرحباً خديجة، أرسلت للتو طلب حجز عبر موقع YourSwimLab. هذه تفاصيل طلبي:",waStatus:"الحالة: بانتظار تأكيدك."}
+  fr:{title:"Demande de réservation envoyée",intro:"Votre demande a bien été enregistrée. Voici le récapitulatif :",status:"En attente de confirmation de Khadija",name:"Nom",phone:"Téléphone / WhatsApp",pack:"Formule",type:"Type de séance",date:"Date",time:"Horaire",price:"Tarif",whatsapp:"Envoyer les détails à Khadija sur WhatsApp",newBooking:"Faire une autre demande",manageBookings:"Gérer mes réservations",waIntro:"Bonjour Khadija, je viens d’envoyer une demande de réservation sur YourSwimLab. Voici mes informations :",waStatus:"Statut : en attente de votre confirmation."},
+  en:{title:"Booking request submitted",intro:"Your request has been successfully recorded. Here is your summary:",status:"Awaiting confirmation from Khadija",name:"Name",phone:"Phone / WhatsApp",pack:"Package",type:"Session type",date:"Date",time:"Time",price:"Price",whatsapp:"Send booking details to Khadija on WhatsApp",newBooking:"Make another request",manageBookings:"Manage my bookings",waIntro:"Hello Khadija, I have just submitted a booking request on YourSwimLab. Here are my details:",waStatus:"Status: awaiting your confirmation."},
+  ar:{title:"تم إرسال طلب الحجز بنجاح",intro:"تم تسجيل طلبك بنجاح. إليك ملخص الحجز:",status:"بانتظار تأكيد المدربة خديجة",name:"الاسم",phone:"رقم الهاتف / واتساب",pack:"الباقة",type:"نوع الحصة",date:"التاريخ",time:"الوقت",price:"السعر",whatsapp:"إرسال تفاصيل الحجز إلى خديجة عبر واتساب",newBooking:"إرسال طلب حجز آخر",manageBookings:"إدارة حجوزاتي",waIntro:"مرحباً خديجة، أرسلت للتو طلب حجز عبر موقع YourSwimLab. هذه تفاصيل طلبي:",waStatus:"الحالة: بانتظار تأكيدك."}
 };
 function renderBookingSuccessCard(){
   if(!bookingSuccessCard||!lastSuccessfulBookingDetails)return;
@@ -1413,6 +1450,7 @@ function renderBookingSuccessCard(){
   const lines=[t.waIntro,`${t.name}: ${d.name}`,`${t.phone}: ${d.phone}`,`${t.pack}: ${d.pack}`,`${t.type}: ${d.type}`,`${t.date}: ${d.date}`,`${t.time}: ${d.time}`,`${t.price}: ${d.price}`,t.waStatus];
   const actions=document.createElement("div");actions.className="success-actions";
   const wa=document.createElement("a");wa.className="success-whatsapp";wa.href="https://wa.me/33769760150?text="+encodeURIComponent(lines.join("\n"));wa.target="_blank";wa.rel="noopener noreferrer";wa.textContent="☏  "+t.whatsapp;actions.appendChild(wa);
+  const manage=document.createElement("button");manage.type="button";manage.className="success-new-booking success-manage-bookings";manage.textContent=t.manageBookings;manage.addEventListener("click",()=>{const panel=document.getElementById("myBookings");const phone=document.getElementById("myBookingsPhone");const lookup=document.getElementById("myBookingsLookup");if(!panel||!phone||!lookup)return;panel.hidden=false;phone.value=d.phone||"";panel.scrollIntoView({behavior:"smooth",block:"start"});if(phone.value.trim().length>=5)lookup.requestSubmit();else phone.focus();});actions.appendChild(manage);
   const again=document.createElement("button");again.type="button";again.className="success-new-booking";again.textContent=t.newBooking;again.addEventListener("click",()=>{lastSuccessfulBookingDetails=null;bookingSuccessCard.hidden=true;bookingForm.reset();packageSelect.value="";sessionTypeSelect.value="";sessionTypeSelect.disabled=true;startDateInput.value="";startDateInput.disabled=true;sessionSelection.hidden=true;dateSelection.hidden=true;timeSelection.hidden=true;if(bookingMsg)bookingMsg.hidden=true;packageDetails.textContent=bookingText("bookingPackageHint");selectedPrice.textContent="";resetBookingAvailability();renderWeekendCalendar();renderBookingChoiceCards();bookingForm.querySelectorAll(".booking-field,.booking-step,.booking-note,#bookingSubmit").forEach(el=>el.hidden=false);bookingSubmit.disabled=true;});actions.appendChild(again);
   bookingSuccessCard.appendChild(actions);bookingSuccessCard.hidden=false;
 }
@@ -1620,6 +1658,82 @@ fetch(`${SUPABASE_URL}/rest/v1/reviews?status=eq.approved&select=*`, {
 }).then(res=>res.ok ? res.json() : Promise.reject(new Error("Could not load reviews")))
   .then(data=>{ window.__approvedReviews=data; renderReviews(data); })
   .catch(error=>{ console.error("Reviews loading error:", error); fetchReviewsSupabase(); });
+
+
+// My bookings management. Uses separate RPCs; existing booking creation flow is unchanged.
+(function initMyBookings(){
+  const form=document.getElementById("myBookingsLookup");
+  const phoneInput=document.getElementById("myBookingsPhone");
+  const message=document.getElementById("myBookingsMessage");
+  const results=document.getElementById("myBookingsResults");
+  if(!form||!phoneInput||!results)return;
+  const words={
+    fr:{kicker:"Mes réservations",title:"Gérer mes réservations",intro:"Saisissez le numéro utilisé lors de la réservation pour afficher vos séances.",phoneLabel:"Téléphone / WhatsApp",load:"Afficher mes réservations",loading:"Chargement…",count:"Réservations :",none:"Aucune réservation trouvée pour ce numéro.",date:"Date",time:"Horaire",type:"Séance",status:"Statut",edit:"Modifier",remove:"Supprimer",save:"Enregistrer",cancel:"Annuler",chooseDate:"Nouvelle date",chooseTime:"Nouvel horaire",confirmDelete:"Voulez-vous annuler et supprimer définitivement cette réservation ? Cette action est irréversible. Si l’annulation intervient moins de 72 heures avant le début de la séance, le montant total de la séance sera dû, même si vous n’y assistez pas.",deleted:"La réservation a été supprimée.",updated:"La réservation a été modifiée.",error:"Impossible de traiter la demande. Veuillez réessayer.",fee:"Attention : si vous annulez moins de 72 heures avant le début de la séance, le montant total de la séance sera dû, même en cas d’absence. La même règle s’applique à un changement de réservation.",free:"Vous êtes à 72 heures ou plus de la séance : aucun frais d’annulation ou de modification selon la règle des 72 heures.",warning:"L’accès se fait uniquement avec le numéro de téléphone saisi. Toute personne connaissant ce numéro pourrait potentiellement consulter ou gérer les réservations associées.",pending:"En attente",confirmed:"Confirmée",cancelled:"Annulée"},
+    en:{kicker:"My bookings",title:"Manage your bookings",intro:"Enter the phone number used when booking to view your sessions.",phoneLabel:"Phone / WhatsApp",load:"Show my bookings",loading:"Loading…",count:"Bookings:",none:"No bookings were found for this number.",date:"Date",time:"Time",type:"Session",status:"Status",edit:"Edit",remove:"Delete",save:"Save",cancel:"Cancel",chooseDate:"New date",chooseTime:"New time",confirmDelete:"Do you want to cancel and permanently delete this booking? This cannot be undone. If you cancel less than 72 hours before the session starts, the full session fee will be charged, even if you do not attend.",deleted:"The booking has been deleted.",updated:"The booking has been updated.",error:"The request could not be completed. Please try again.",fee:"If you cancel less than 72 hours before the session starts, the full session fee will be due, even if you do not attend. The same rule applies to rescheduling.",free:"You are at least 72 hours before the session: no cancellation or rescheduling fee under the 72-hour rule.",warning:"Access uses only the phone number entered. Anyone who knows this number could potentially view or manage its associated bookings.",pending:"Pending",confirmed:"Confirmed",cancelled:"Cancelled"},
+    ar:{kicker:"حجوزاتي",title:"إدارة حجوزاتي",intro:"أدخل رقم الهاتف المستخدم عند الحجز لعرض حصصك.",phoneLabel:"الهاتف / واتساب",load:"عرض حجوزاتي",loading:"جارٍ التحميل…",count:"عدد الحجوزات:",none:"لا توجد حجوزات مرتبطة بهذا الرقم.",date:"التاريخ",time:"الوقت",type:"نوع الحصة",status:"الحالة",edit:"تعديل",remove:"حذف",save:"حفظ التعديل",cancel:"إلغاء",confirmDelete:"هل تريد إلغاء هذا الحجز وحذفه نهائياً؟ لا يمكن التراجع عن هذه الخطوة. إذا تم الإلغاء قبل أقل من 72 ساعة من بداية الحصة، فسيتم فرض رسوم الحصة كاملة حتى لو لم تحضر.",deleted:"تم حذف الحجز.",updated:"تم تعديل الحجز.",error:"تعذّر تنفيذ الطلب. حاول مرة أخرى.",fee:"تنبيه: إذا ألغيت الحجز قبل أقل من 72 ساعة من بداية الحصة، فستكون رسوم الحصة كاملة مستحقة حتى لو لم تحضر. وتنطبق القاعدة نفسها على تغيير الموعد.",free:"بقي 72 ساعة أو أكثر على الحصة؛ لا تُفرض رسوم إلغاء أو تعديل وفق قاعدة الـ72 ساعة.",warning:"الوصول هنا يعتمد على رقم الهاتف فقط. أي شخص يعرف هذا الرقم قد يتمكن من رؤية الحجوزات المرتبطة به أو إدارتها.",pending:"بانتظار التأكيد",confirmed:"مؤكد",cancelled:"ملغى"}
+  };
+  const t=()=>words[document.documentElement.lang]||words.fr;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const slots=["09:00 - 10:00","10:00 - 11:00","11:00 - 12:00","12:00 - 13:00","13:00 - 14:00","14:00 - 15:00","15:00 - 16:00","16:00 - 17:00"];
+  let activePhone="";
+  function say(text,isError=false){message.hidden=!text;message.textContent=text||"";message.classList.toggle("error",!!isError)}
+  function dateValue(v){return String(v||"").slice(0,10)}
+  function feeText(date,time){
+    const m=String(time||"").match(/(\d{2}):(\d{2})/); if(!m)return t().fee;
+    const start=new Date(date+"T"+m[1]+":"+m[2]+":00");
+    const hours=(start.getTime()-Date.now())/3600000;
+    return hours<72?t().fee:t().free;
+  }
+  async function rpc(name,args){
+    if(typeof supabaseClient==="undefined"||!supabaseClient)throw new Error("Supabase unavailable");
+    const {data,error}=await supabaseClient.rpc(name,args);
+    if(error)throw error; return data;
+  }
+  function render(rows){
+    const lang=document.documentElement.lang||"fr";
+    document.querySelectorAll("[data-mybook-i18n]").forEach(el=>{const k=el.dataset.mybookI18n;el.textContent=t()[k]||""});
+    results.innerHTML="";
+    const list=Array.isArray(rows)?rows:[];
+    const count=document.createElement("p");count.className="booking-note";count.textContent=t().count+" "+list.length;results.appendChild(count);
+    if(!list.length){const empty=document.createElement("div");empty.className="my-booking-empty";empty.textContent=t().none;results.appendChild(empty);return}
+    const wrap=document.createElement("div");wrap.className="my-booking-list";
+    list.forEach(b=>{
+      const card=document.createElement("article");card.className="my-booking-item";
+      const typeLabels={individual:lang==="ar"?"فردي":lang==="fr"?"Individuelle":"Individual",group2:lang==="ar"?"ثنائي":lang==="fr"?"Duo":"Duo",group3:lang==="ar"?"ثلاثي":lang==="fr"?"Trio":"Trio",group4:lang==="ar"?"مجموعة من 4":lang==="fr"?"Groupe de 4":"Group of 4"};
+      const status=t()[b.status]||b.status;
+      card.innerHTML=`<h3>${esc(typeLabels[b.session_type]||b.session_type||"—")}</h3><div class="my-booking-meta"><span><strong>${esc(t().date)}:</strong> ${esc(dateValue(b.start_date))}</span><span><strong>${esc(t().time)}:</strong> ${esc(b.booking_time)}</span><span><strong>${esc(t().status)}:</strong> ${esc(status)}</span></div><p class="my-booking-warning">${esc(feeText(dateValue(b.start_date),b.booking_time))}</p><div class="my-booking-actions"><button type="button" class="btn btn-primary" data-edit="${esc(b.id)}">${esc(t().edit)}</button><button type="button" class="btn btn-outline" data-delete="${esc(b.id)}">${esc(t().remove)}</button></div><div class="my-booking-editor" hidden></div>`;
+      const edit=card.querySelector("[data-edit]"),del=card.querySelector("[data-delete]"),editor=card.querySelector(".my-booking-editor");
+      edit.addEventListener("click",()=>{
+        editor.hidden=false;
+        editor.innerHTML=`<div class="my-booking-edit"><div class="booking-field"><label>${esc(t().chooseDate)}</label><input type="date" class="edit-date" min="${new Date().toISOString().slice(0,10)}" value="${esc(dateValue(b.start_date))}"></div><div class="booking-field"><label>${esc(t().chooseTime)}</label><select class="edit-time">${slots.map(s=>`<option ${s===b.booking_time?"selected":""}>${esc(s)}</option>`).join("")}</select></div><button type="button" class="btn btn-primary save-edit">${esc(t().save)}</button><button type="button" class="btn btn-outline cancel-edit">${esc(t().cancel)}</button></div><p class="my-booking-warning">${esc(feeText(dateValue(b.start_date),b.booking_time))}</p>`;
+        editor.querySelector(".cancel-edit").onclick=()=>{editor.hidden=true;editor.innerHTML=""};
+        editor.querySelector(".save-edit").onclick=async()=>{
+          const newDate=editor.querySelector(".edit-date").value,newTime=editor.querySelector(".edit-time").value;
+          if(!newDate||![0,6].includes(new Date(newDate+"T12:00:00").getDay())){say(lang==="ar"?"اختر السبت أو الأحد فقط.":lang==="fr"?"Choisissez samedi ou dimanche uniquement.":"Choose Saturday or Sunday only.",true);return}
+          if(!confirm(feeText(dateValue(b.start_date),b.booking_time)))return;
+          try{await rpc("manage_booking_update_v1",{p_booking_id:b.id,p_phone:activePhone,p_start_date:newDate,p_time:newTime});say(t().updated);await load(activePhone)}catch(e){console.error(e);say(t().error,true)}
+        };
+      });
+      del.addEventListener("click",async()=>{
+        if(!confirm(t().confirmDelete+"\n\n"+feeText(dateValue(b.start_date),b.booking_time)))return;
+        try{await rpc("manage_booking_delete_v1",{p_booking_id:b.id,p_phone:activePhone});say(t().deleted);await load(activePhone)}catch(e){console.error(e);say(t().error,true)}
+      });
+      wrap.appendChild(card);
+    });
+    results.appendChild(wrap);
+  }
+  async function load(phone){
+    activePhone=phone;say(t().loading);
+    try{const data=await rpc("manage_bookings_list_v1",{p_phone:phone});const rows=Array.isArray(data)?data:(data?.bookings||[]);say("");render(rows)}
+    catch(e){console.error(e);say(t().error,true)}
+  }
+  form.addEventListener("submit",e=>{e.preventDefault();const phone=phoneInput.value.trim();if(phone.length<5){say(t().error,true);return}load(phone)});
+  document.querySelectorAll("[data-mybook-i18n]").forEach(el=>{const k=el.dataset.mybookI18n;el.textContent=t()[k]||""});
+  const originalSetLanguage=window.setLanguage;
+  if(typeof originalSetLanguage==="function"){
+    window.setLanguage=function(lang){originalSetLanguage(lang);document.querySelectorAll("[data-mybook-i18n]").forEach(el=>{const k=el.dataset.mybookI18n;el.textContent=t()[k]||""});if(activePhone)load(activePhone)};
+  }
+})();
 
 </script>
 </body>
